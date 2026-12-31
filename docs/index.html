@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BioPINN · Biophysics-Informed Neural Network for Epithelial Tissue Fluidization</title>
+  <meta name="description" content="BioPINN maps how solid-like or fluid-like an epithelium is from the shapes of its cells in a microscope image.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2.4 9.0L5.1 7.5L6.8 8.8L7.3 12.5L4.2 14.0L2.2 12.4z' fill='%232f6fbf'/%3E%3Cpath d='M1.2 20.5L3.9 18.3L7.0 20.2L7.0 23.7L3.8 25.2L1.3 23.3z' fill='%232f6fbf'/%3E%3Cpath d='M5.7 3.0L8.6 1.8L10.1 2.7L11.0 6.3L7.3 8.1L5.5 6.8z' fill='%232f6fbf'/%3E%3Cpath d='M7.5 8.7L11.4 6.9L13.6 8.9L12.5 11.8L10.6 13.1L8.0 12.5z' fill='%232f6fbf'/%3E%3Cpath d='M4.5 14.7L7.6 13.2L10.3 13.9L10.8 18.1L7.4 19.5L4.3 17.6z' fill='%232f6fbf'/%3E%3Cpath d='M7.8 20.2L11.1 18.8L13.3 20.2L13.6 23.6L10.6 25.3L7.8 23.7z' fill='%232f6fbf'/%3E%3Cpath d='M4.2 25.8L7.4 24.4L10.2 26.0L9.8 29.8L8.4 30.7L4.3 28.7z' fill='%232f6fbf'/%3E%3Cpath d='M10.8 2.6L15.2 0.9L17.5 2.6L17.1 7.2L14.1 8.2L11.8 6.3z' fill='%232f6fbf'/%3E%3Cpath d='M14.4 8.9L17.4 8.0L19.9 9.5L20.1 13.0L18.0 15.5L13.3 12.0z' fill='%232f6fbf'/%3E%3Cpath d='M11.0 13.8L12.9 12.5L17.6 16.0L17.5 17.2L13.8 19.5L11.6 18.1z' fill='%232f6fbf'/%3E%3Cpath d='M14.1 20.2L17.8 17.7L20.4 20.3L20.0 22.9L17.2 25.3L14.4 23.6z' fill='%232f6fbf'/%3E%3Cpath d='M11.0 26.0L14.0 24.3L16.8 25.9L17.5 28.6L13.7 31.1L10.5 29.8z' fill='%232f6fbf'/%3E%3Cpath d='M18.2 2.6L22.0 1.1L24.1 1.9L24.6 7.1L20.4 8.8L17.8 7.3z' fill='%232f6fbf'/%3E%3Cpath d='M20.7 9.4L24.8 7.7L26.1 8.4L26.5 10.6L24.6 14.5L20.8 13.0z' fill='%232f6fbf'/%3E%3Cpath d='M18.5 16.0L20.7 13.7L24.3 15.2L26.1 18.1L25.9 18.3L20.9 19.7L18.3 17.2z' fill='%23fde725'/%3E%3Cpath d='M21.1 20.3L26.1 18.8L26.8 23.3L24.5 24.8L20.8 22.9z' fill='%23fde725'/%3E%3Cpath d='M17.6 25.9L20.4 23.5L24.2 25.5L23.4 29.3L20.9 30.3L18.3 28.5z' fill='%23fde725'/%3E%3Cpath d='M27.0 11.1L30.8 13.9L30.1 16.5L26.7 17.8L25.1 14.9z' fill='%23fde725'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="static/style.css?v=ee8fa2ef9a">
+</head>
+<body>
+<p class="temporary">Temporary address. BioPINN's permanent home will be <a href="https://biopinn.iith.ac.in">biopinn.iith.ac.in</a>
+  (for now it opens only inside the institute's network).</p>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="topnav" aria-label="Site">
+      <a href="./" aria-current="page">Analyse an image</a>
+      <a href="about.html" >About &amp; citation</a>
+      <a href="privacy.html" >Privacy &amp; data use</a>
+      <a href="terms.html" >Terms of use</a>
+    </nav>
+    <a class="brand" href="./">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M2.4 9.0L5.1 7.5L6.8 8.8L7.3 12.5L4.2 14.0L2.2 12.4z" fill="currentColor"/>
+        <path d="M1.2 20.5L3.9 18.3L7.0 20.2L7.0 23.7L3.8 25.2L1.3 23.3z" fill="currentColor"/>
+        <path d="M5.7 3.0L8.6 1.8L10.1 2.7L11.0 6.3L7.3 8.1L5.5 6.8z" fill="currentColor"/>
+        <path d="M7.5 8.7L11.4 6.9L13.6 8.9L12.5 11.8L10.6 13.1L8.0 12.5z" fill="currentColor"/>
+        <path d="M4.5 14.7L7.6 13.2L10.3 13.9L10.8 18.1L7.4 19.5L4.3 17.6z" fill="currentColor"/>
+        <path d="M7.8 20.2L11.1 18.8L13.3 20.2L13.6 23.6L10.6 25.3L7.8 23.7z" fill="currentColor"/>
+        <path d="M4.2 25.8L7.4 24.4L10.2 26.0L9.8 29.8L8.4 30.7L4.3 28.7z" fill="currentColor"/>
+        <path d="M10.8 2.6L15.2 0.9L17.5 2.6L17.1 7.2L14.1 8.2L11.8 6.3z" fill="currentColor"/>
+        <path d="M14.4 8.9L17.4 8.0L19.9 9.5L20.1 13.0L18.0 15.5L13.3 12.0z" fill="currentColor"/>
+        <path d="M11.0 13.8L12.9 12.5L17.6 16.0L17.5 17.2L13.8 19.5L11.6 18.1z" fill="currentColor"/>
+        <path d="M14.1 20.2L17.8 17.7L20.4 20.3L20.0 22.9L17.2 25.3L14.4 23.6z" fill="currentColor"/>
+        <path d="M11.0 26.0L14.0 24.3L16.8 25.9L17.5 28.6L13.7 31.1L10.5 29.8z" fill="currentColor"/>
+        <path d="M18.2 2.6L22.0 1.1L24.1 1.9L24.6 7.1L20.4 8.8L17.8 7.3z" fill="currentColor"/>
+        <path d="M20.7 9.4L24.8 7.7L26.1 8.4L26.5 10.6L24.6 14.5L20.8 13.0z" fill="currentColor"/>
+        <path d="M18.5 16.0L20.7 13.7L24.3 15.2L26.1 18.1L25.9 18.3L20.9 19.7L18.3 17.2z" fill="#fde725"/>
+        <path d="M21.1 20.3L26.1 18.8L26.8 23.3L24.5 24.8L20.8 22.9z" fill="#fde725"/>
+        <path d="M17.6 25.9L20.4 23.5L24.2 25.5L23.4 29.3L20.9 30.3L18.3 28.5z" fill="#fde725"/>
+        <path d="M27.0 11.1L30.8 13.9L30.1 16.5L26.7 17.8L25.1 14.9z" fill="#fde725"/>
+      </svg>
+      <div>
+        <h1>BioPINN</h1>
+        <p class="fullname">Biophysics-Informed Neural Network for Epithelial Tissue Fluidization</p>
+      </div>
+    </a>
+    
+    <p class="lede">BioPINN reads the mechanical state of an epithelium, solid-like (jammed) or fluid-like
+      (unjammed), from the shapes of its cells. Choose a microscope image with stained cell boundaries, and
+      from these boundaries BioPINN gives back the fluid and solid regions of the tissue as a map.</p>
+    <p class="lede lede-2">The neural networks were trained only on vertex-model simulations of tissues deep in the
+      solid and deep in the fluid state, and locate the fluidization transition without having seen it.
+      <a href="about.html">How it works</a></p>
+
+    <p class="creators">By <a href="https://sites.google.com/view/sahilislam/home" target="_blank" rel="noopener noreferrer">Sahil Islam</a> et al.
+      · Indian Institute of Technology Hyderabad</p>
+  </div>
+</header>
+
+
+<main>
+  <section class="panel" id="input">
+    <h2><span class="step">1</span> Choose an image</h2>
+    <label class="dropzone" id="dropzone" for="file">
+      <input type="file" id="file" accept="image/png,image/jpeg,image/tiff,.tif,.tiff" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4.5 4.5M12 4l4.5 4.5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>Choose a PNG, TIFF or JPG</b> (8- or 16-bit): click here or drop the file</span>
+      <span class="muted small" id="file-name"></span>
+    </label>
+    <p class="notice small">Your image stays on your computer: it is analysed inside this browser and is not uploaded
+      anywhere. The first analysis downloads the analysis program (about 40 MB). PNG or TIFF is best; the colour
+      compression of JPG files can change the cells that are found. See <a href="privacy.html">Privacy &amp; data use</a> and
+      <a href="terms.html">Terms of use</a>.</p>
+
+    <div class="example-groups">
+      <span class="muted small">or try an example</span>
+      
+      <div class="example-group">
+        <span class="group-name">Drosophila notum</span>
+        
+        <button type="button" class="example" title="Drosophila notum, 4.5 h APF (4_30_1)" data-file="drosophila_4_30_1_ecad.png" data-pixel="0.5125"
+                data-radius="8.2" data-note="" data-cells="drosophila_4_30_1_ecad.cells.npz"
+                data-roi='[]'>4.5 h APF (4_30_1)</button>
+        
+        <button type="button" class="example" title="Drosophila notum, 5 h APF (5_00_2)" data-file="drosophila_5_00_2_ecad.png" data-pixel="0.5125"
+                data-radius="8.2" data-note="" data-cells="drosophila_5_00_2_ecad.cells.npz"
+                data-roi='[]'>5 h APF (5_00_2)</button>
+        
+        <button type="button" class="example" title="Drosophila notum, 6 h APF (6_00_1)" data-file="drosophila_6_00_1_ecad.png" data-pixel="0.5125"
+                data-radius="8.2" data-note="" data-cells="drosophila_6_00_1_ecad.cells.npz"
+                data-roi='[]'>6 h APF (6_00_1)</button>
+        
+        <span class="group-note muted small">(adapted from experiments performed by the authors of
+          <a href="https://doi.org/10.1091/mbc.E19-08-0468" target="_blank" rel="noopener noreferrer">Kumar et al.,
+          <i>Mol. Biol. Cell</i> 31, 546&ndash;560 (2020)</a>, during that study)</span>
+      </div>
+      
+      <div class="example-group">
+        <span class="group-name">Vertex model</span>
+        
+        <button type="button" class="example" title="Vertex model, solid (p0 = 3.30)" data-file="vertex_model_solid.png" data-pixel="0.05"
+                data-radius="2.0" data-note="simulated tissue, 256 cells, true median q = 3.728" data-cells=""
+                data-roi='[]'>solid (p0 = 3.30)</button>
+        
+        <button type="button" class="example" title="Vertex model, gradient (p0 = 3.30 to 4.35, left to right)" data-file="vertex_model_gradient.png" data-pixel="0.05"
+                data-radius="2.0" data-note="five simulated tissues, p0 = 3.3, 3.6, 3.83, 4.065, 4.35; true median q = 3.73, 3.73, 3.83, 4.06, 4.35" data-cells=""
+                data-roi='[]'>gradient (p0 = 3.30 to 4.35, left to right)</button>
+        
+        <button type="button" class="example" title="Vertex model, fluid (p0 = 4.35)" data-file="vertex_model_fluid.png" data-pixel="0.05"
+                data-radius="2.0" data-note="simulated tissue, 256 cells, true median q = 4.350" data-cells=""
+                data-roi='[]'>fluid (p0 = 4.35)</button>
+        
+        
+      </div>
+      
+    </div>
+
+    <div id="canvas-wrap" hidden>
+      <p class="hint">Optional: click on the image to outline the tissue region to analyse (cells outside it are
+        ignored). Without an outline the whole image is used.</p>
+      <div class="canvas-frame"><canvas id="canvas"></canvas></div>
+      <div class="row">
+        <button type="button" id="undo">Undo last point</button>
+        <button type="button" id="clear">Clear outline</button>
+        <span id="roi-info" class="muted small"></span>
+      </div>
+    </div>
+
+    <h2><span class="step">2</span> Settings</h2>
+    <div class="grid">
+      <div class="field"><label for="radius_um"><span>Neighbourhood radius <i>R</i> (µm)</span></label>
+        <input type="number" id="radius_um" value="10" step="0.1" min="0.1">
+        <label class="check"><input type="checkbox" id="radius_auto"> choose automatically (about 50 cells
+          per neighbourhood; fewer for small tissues)</label></div>
+      <div class="field"><label for="pixel_um"><span>Pixel size (µm per pixel)</span></label>
+        <input type="number" id="pixel_um" value="1" step="0.01" min="0.001">
+        <span class="field-note" id="pixel-note" hidden></span></div>
+      <label><span>Colour channel</span>
+        <select id="channel">
+          <option value="all">all (grey)</option><option value="red">red</option>
+          <option value="green">green</option><option value="blue">blue</option>
+        </select></label>
+      <label><span>Cell boundaries are</span>
+        <select id="membranes">
+          <option value="bright">bright (on dark cells)</option>
+          <option value="dark">dark (on bright cells)</option>
+        </select></label>
+    </div>
+    <p class="muted small" id="radius-px"></p>
+    <details>
+      <summary>Advanced settings (cell segmentation)</summary>
+      <div class="grid">
+        <label><span>Smoothing (px)</span>
+        <input type="number" id="sigma" value="1.0" step="0.1" min="0"></label>
+        <label><span>Seed depth (0–1, larger = fewer cells)</span>
+        <input type="number" id="h" value="0.05" step="0.01" min="0.001"></label>
+        <label><span>Smallest cell (px²)</span>
+        <input type="number" id="min_area" value="8" step="1" min="0"></label>
+        <label><span>Largest cell (px²)</span>
+        <input type="number" id="max_area" value="2000" step="10" min="1"></label>
+      </div>
+    </details>
+
+    <div class="run-row">
+      <button type="button" id="run" class="primary" disabled>Compute P<sub>fluid</sub> map</button>
+      <p id="status" class="status"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="results" hidden>
+    <h2><span class="step">3</span> Result</h2>
+    <div class="stats" id="stats"></div>
+    <div class="figures">
+      <figure class="card">
+        <img id="map" alt="P_fluid map">
+        <div class="colorbar"><span>0 · solid</span><div class="bar"></div><span>1 · fluid</span></div>
+        <figcaption><i>P</i><sub>fluid</sub> of each cell's neighbourhood. The circle (lower left) shows the radius
+          <i>R</i>; grey cells have no valid neighbours.</figcaption>
+      </figure>
+      <figure class="card">
+        <img id="check" alt="segmentation check">
+        <figcaption id="check-caption">Segmentation check: the polygon of each cell. Yellow = used; grey = cell at
+          the edge of the region (left out of the shape statistics).</figcaption>
+      </figure>
+    </div>
+    <div class="row downloads">
+      <a class="button" id="dl-map" download="P_fluid_map.png">Download map (PNG)</a>
+      <a class="button" id="dl-csv" download="P_fluid_cells.csv">Download per-cell values (CSV)</a>
+    </div>
+  </section>
+</main>
+
+
+<footer>
+  <p><b>BioPINN</b> — Biophysics-Informed Neural Network for Epithelial Tissue Fluidization.
+    Created by <a href="https://sites.google.com/view/sahilislam/home" target="_blank" rel="noopener noreferrer">Sahil Islam</a> et al.,
+    Indian Institute of Technology Hyderabad.</p>
+  <p>For research and teaching only; not a medical device and not for diagnosis.
+    Images are analysed in your own browser and are not uploaded anywhere. No cookies, no tracking.</p>
+  <p class="footer-links"><a href="about.html">About &amp; citation</a> ·
+    <a href="privacy.html">Privacy &amp; data use</a> ·
+    <a href="terms.html">Terms of use</a> ·
+    © 2026 the creators · <span class="version">version 1.0.0</span> ·
+    last updated 31 December 2026</p>
+</footer>
+<script type="module" src="static/app.js?v=ee8fa2ef9a"></script>
+</body>
+</html>

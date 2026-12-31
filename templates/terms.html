@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Terms of use · BioPINN{% endblock %}
+{% block content %}
+<main class="doc">
+  <section class="panel">
+    <h2>Terms of use</h2>
+    <p class="muted small">Last updated: {{ updated }}</p>
+    <p>By using this website you agree to these terms.</p>
+
+    <h3>1. Purpose</h3>
+    <p>BioPINN is a free research tool provided for academic, non-commercial research and teaching. For other
+      uses, please contact the creators.</p>
+
+    <h3>2. Not a medical device</h3>
+    <p>BioPINN is not a medical device. Its results must not be used to diagnose, treat or make decisions about
+      any patient.</p>
+
+    <h3>3. Results and their context</h3>
+    <p>BioPINN gives model predictions from cell shapes. They are accurate within the context the model was built
+      and tested for &mdash; confluent epithelia with a good segmentation of the cells &mdash; and should be read
+      together with the segmentation check and the <a href="about.html">limits</a> of the method (for
+      example, cells stretched by external forces). The website and its results are provided as a research tool,
+      without a guarantee of accuracy outside this context. Please check the results before relying on them.</p>
+
+    <h3>4. Limitation of liability</h3>
+    <p>To the extent permitted by law, the creators and the Indian Institute of Technology Hyderabad are not liable
+      for any loss or damage arising from the use of, or inability to use, this website or its results.</p>
+
+    <h3>5. Your images and results</h3>
+    <p>You keep all rights to your images; they are analysed on your own computer and are not sent to the creators
+      (see <a href="privacy.html">Privacy &amp; data use</a>). You must have the right to use any image you analyse. The results are yours to use; if you publish
+      or present them, please cite BioPINN as described on the <a href="about.html">About</a> page.</p>
+
+    <h3>6. Website, model and examples</h3>
+    <p>The website, the trained networks and the example images are the work of the creators unless stated
+      otherwise. They may not be copied or redistributed without permission.</p>
+
+    <h3>7. Availability and changes</h3>
+    <p>The website may change, be unavailable or be taken offline at any time without notice; this address is temporary. These terms may be
+      updated; the date at the top shows the latest version.</p>
+
+    <h3>8. Contact</h3>
+    <p>{% for c in creators %}<a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.name }}</a>{{ ", " if loop.revindex > 2 else (" and " if loop.revindex == 2 else "") }}{% endfor %},
+      Indian Institute of Technology Hyderabad.</p>
+  </section>
+</main>
+{% endblock %}

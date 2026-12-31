@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}About · BioPINN{% endblock %}
+{% block content %}
+<main class="doc">
+  <section class="panel">
+    <h2>What BioPINN does</h2>
+    <p class="muted small version">BioPINN web, version {{ version }} (in-browser version)</p>
+    <p>A living tissue can hold its shape like a solid and, later, flow like a liquid. Whether it holds or flows
+      decides whether an embryo can elongate, a wound can close or a tumour can invade. Measuring this state in a
+      living tissue usually needs injected droplets or laser cuts; images of cell outlines, in contrast, are
+      recorded routinely. BioPINN (Biophysics-Informed Neural Network) reads the state of an epithelium from such
+      an image.</p>
+    <p>In vertex models of confluent tissues, the tissue loses its rigidity when the cells' shape factor
+      <i>q</i>&nbsp;=&nbsp;perimeter/&radic;area rises above about 3.81. BioPINN uses the whole distribution of
+      <i>q</i> around each cell rather than a single threshold on its mean.</p>
+
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Cells.</b> The image is segmented into cells (watershed on the stained boundaries) and each cell's
+        perimeter and area give its shape factor <i>q</i>. Cells touching the image edge or the outlined region's
+        border are left out of the shape statistics.</li>
+      <li><b>Neighbourhoods.</b> For every cell, the cells within the radius <i>R</i> form its neighbourhood
+        (about 20&ndash;40 cells work well).</li>
+      <li><b>Prediction.</b> An ensemble of 15 small neural networks reads the cumulative histogram of <i>q</i> in
+        the neighbourhood and returns <i>P</i><sub>fluid</sub>, the probability that the tissue there is
+        fluid-like; the map shows the ensemble mean.</li>
+    </ol>
+    <p>The networks were trained on vertex-model simulations of tissues deep in the solid-like and deep in the
+      fluid-like state only, and locate the transition between them without having seen it.</p>
+
+    <h2>Limits &mdash; please read before interpreting a map</h2>
+    <ul>
+      {# hidden for now:
+      <li>BioPINN uses cell <i>shape</i> only. Tissues whose cells are stretched by an external force have a high
+        <i>q</i> and can be read as fluid-like although they are solid.</li>
+      #}
+      <li>Results depend on the segmentation. Noise, blur or missing boundaries make measured cells less regular
+        and push <i>P</i><sub>fluid</sub> up. Always look at the segmentation check next to the map, and adjust
+        the advanced settings if cells are split or merged.</li>
+      <li>The pixel size and radius <i>R</i> must be set correctly for your image.</li>
+      <li>Near the transition small changes in shape change <i>P</i><sub>fluid</sub> strongly; values around 0.5
+        mean &ldquo;near the transition&rdquo;, not &ldquo;half fluid&rdquo;.</li>
+      <li><i>P</i><sub>fluid</sub> is a model prediction from shape, not a mechanical measurement.</li>
+    </ul>
+
+    <h2>Creators</h2>
+    <ul class="people">
+      <li><a href="https://sites.google.com/view/sahilislam/home" target="_blank" rel="noopener noreferrer">Sahil Islam</a>
+        &mdash; Department of Physics, Indian Institute of Technology Hyderabad</li>
+      <li><a href="https://sites.google.com/phy.iith.ac.in/agupta/" target="_blank" rel="noopener noreferrer">Anupam Gupta</a>
+        &mdash; Department of Physics, Indian Institute of Technology Hyderabad</li>
+      <li><a href="https://people.iith.ac.in/suhailr/" target="_blank" rel="noopener noreferrer">Mohd. Suhail Rizvi</a>
+        &mdash; Department of Biomedical Engineering, Indian Institute of Technology Hyderabad</li>
+    </ul>
+    <p>Questions, problems and suggestions: please contact the creators through the pages above.</p>
+
+    <h2>How to cite</h2>
+    <p>A paper describing BioPINN is in preparation. Until it appears, if you use BioPINN results in a talk,
+      thesis or publication, please cite this website, with its version (every download records the version and
+      settings that made it):</p>
+    <p class="cite">S. Islam et al., <i>BioPINN: Biophysics-Informed Neural Network for
+      Epithelial Tissue Fluidization</i>, web application, version {{ version }}, Indian Institute of Technology
+      Hyderabad ({{ year }}), {{ home }}.</p>
+    <div class="bibtex">
+      <div class="row"><b>BibTeX</b> <button type="button" id="copy-bibtex">Copy</button>
+        <span class="muted small" id="copy-done"></span></div>
+<pre id="bibtex-text">{{ bibtex }}</pre>
+    </div>
+
+    <h2>Example images and software</h2>
+    <p>The example images (<i>Drosophila</i> pupal notum and vertex-model simulations) are provided to demonstrate
+      the method; please contact the creators before reusing them.
+    <p>This version runs entirely in your browser. It uses the same analysis code and networks as the version on the
+      institute's server and gives the same results; only colour JPG files can differ slightly, because the two
+      read the compressed colours differently.</p>
+    <p>BioPINN is built with the open-source packages <a href="https://pyodide.org" target="_blank" rel="noopener noreferrer">Pyodide</a>
+      (Python for the browser, <a href="https://github.com/pyodide/pyodide" target="_blank" rel="noopener noreferrer">source</a>,
+      Mozilla Public License 2.0), NumPy, SciPy, scikit-image and Pillow.</p>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script src="static/about.js?v={{ build }}"></script>{% endblock %}

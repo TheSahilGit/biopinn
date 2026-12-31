@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Privacy &amp; data use · BioPINN{% endblock %}
+{% block content %}
+<main class="doc">
+  <section class="panel">
+    <h2>Privacy and data use</h2>
+    <p class="muted small">Last updated: {{ updated }}</p>
+    <p><b>In short:</b> your image never leaves your computer. The analysis program is downloaded once and then runs
+      inside your browser, so images, settings and results are not sent to us or to anyone else. The site sets no
+      cookies and uses no tracking or analytics.</p>
+
+    <h3>Who is responsible</h3>
+    <p>This website is run for research and teaching by its creators,
+      {% for c in creators %}<a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.name }}</a>{{ ", " if loop.revindex > 2 else (" and " if loop.revindex == 2 else "") }}{% endfor %}
+      (Indian Institute of Technology Hyderabad). Contact them through their pages for any question about this
+      notice or your data.</p>
+
+    <h3>Your images and results</h3>
+    <p>The image you choose, your settings, the outline you draw and the results (map, segmentation check, per-cell
+      table) exist only in the memory of your browser. They are gone when you close or reload the page, unless you
+      download the results. Nobody else can see them, and they are not used to train or improve the model.</p>
+
+    <h3>Hosting</h3>
+    <p>The pages and the analysis program are served by GitHub Pages (GitHub, Inc.). As with any web server, GitHub
+      receives your IP address and browser details when your browser loads the pages, and may log them; see
+      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank"
+      rel="noopener noreferrer">GitHub's privacy statement</a>. The creators do not receive these logs.</p>
+
+    <h3>Cookies, tracking and third parties</h3>
+    <p>The site sets no cookies. Your browser may keep a copy of the pages and of the analysis program in its normal
+      cache, so that later visits are faster. No fonts, scripts or images are loaded from other websites, and there
+      are no analytics, advertising or social-media services. Links to other websites open those sites, which have
+      their own privacy policies.</p>
+
+    <h3>Changes</h3>
+    <p>If this notice changes, the date at the top is updated.</p>
+  </section>
+</main>
+{% endblock %}

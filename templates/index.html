@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block hero %}
+    <p class="lede">BioPINN reads the mechanical state of an epithelium, solid-like (jammed) or fluid-like
+      (unjammed), from the shapes of its cells. Choose a microscope image with stained cell boundaries, and
+      from these boundaries BioPINN gives back the fluid and solid regions of the tissue as a map.</p>
+    <p class="lede lede-2">The neural networks were trained only on vertex-model simulations of tissues deep in the
+      solid and deep in the fluid state, and locate the fluidization transition without having seen it.
+      <a href="about.html">How it works</a></p>
+{% endblock %}
+{% block content %}
+<main>
+  <section class="panel" id="input">
+    <h2><span class="step">1</span> Choose an image</h2>
+    <label class="dropzone" id="dropzone" for="file">
+      <input type="file" id="file" accept="image/png,image/jpeg,image/tiff,.tif,.tiff" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4.5 4.5M12 4l4.5 4.5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>Choose a PNG, TIFF or JPG</b> (8- or 16-bit): click here or drop the file</span>
+      <span class="muted small" id="file-name"></span>
+    </label>
+    <p class="notice small">Your image stays on your computer: it is analysed inside this browser and is not uploaded
+      anywhere. The first analysis downloads the analysis program (about {{ mb }} MB). PNG or TIFF is best; the colour
+      compression of JPG files can change the cells that are found. See <a href="privacy.html">Privacy &amp; data use</a> and
+      <a href="terms.html">Terms of use</a>.</p>
+
+    <div class="example-groups">
+      <span class="muted small">or try an example</span>
+      {% for group in examples | map(attribute="group") | unique %}
+      <div class="example-group">
+        <span class="group-name">{{ group }}</span>
+        {% for ex in examples if ex.group == group %}
+        <button type="button" class="example" title="{{ ex.title }}" data-file="{{ ex.file }}" data-pixel="{{ ex.pixel_um }}"
+                data-radius="{{ ex.radius_um }}" data-note="{{ ex.note }}" data-cells="{{ ex.cells }}"
+                data-roi='{{ ex.roi | tojson if ex.roi else "[]" }}'>{{ ex.short }}</button>
+        {% endfor %}
+        {% if group == "Drosophila notum" %}<span class="group-note muted small">(adapted from experiments performed by the authors of
+          <a href="https://doi.org/10.1091/mbc.E19-08-0468" target="_blank" rel="noopener noreferrer">Kumar et al.,
+          <i>Mol. Biol. Cell</i> 31, 546&ndash;560 (2020)</a>, during that study)</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div id="canvas-wrap" hidden>
+      <p class="hint">Optional: click on the image to outline the tissue region to analyse (cells outside it are
+        ignored). Without an outline the whole image is used.</p>
+      <div class="canvas-frame"><canvas id="canvas"></canvas></div>
+      <div class="row">
+        <button type="button" id="undo">Undo last point</button>
+        <button type="button" id="clear">Clear outline</button>
+        <span id="roi-info" class="muted small"></span>
+      </div>
+    </div>
+
+    <h2><span class="step">2</span> Settings</h2>
+    <div class="grid">
+      <div class="field"><label for="radius_um"><span>Neighbourhood radius <i>R</i> (µm)</span></label>
+        <input type="number" id="radius_um" value="10" step="0.1" min="0.1">
+        <label class="check"><input type="checkbox" id="radius_auto"> choose automatically (about 50 cells
+          per neighbourhood; fewer for small tissues)</label></div>
+      <div class="field"><label for="pixel_um"><span>Pixel size (µm per pixel)</span></label>
+        <input type="number" id="pixel_um" value="1" step="0.01" min="0.001">
+        <span class="field-note" id="pixel-note" hidden></span></div>
+      <label><span>Colour channel</span>
+        <select id="channel">
+          <option value="all">all (grey)</option><option value="red">red</option>
+          <option value="green">green</option><option value="blue">blue</option>
+        </select></label>
+      <label><span>Cell boundaries are</span>
+        <select id="membranes">
+          <option value="bright">bright (on dark cells)</option>
+          <option value="dark">dark (on bright cells)</option>
+        </select></label>
+    </div>
+    <p class="muted small" id="radius-px"></p>
+    <details>
+      <summary>Advanced settings (cell segmentation)</summary>
+      <div class="grid">
+        <label><span>Smoothing (px)</span>
+        <input type="number" id="sigma" value="1.0" step="0.1" min="0"></label>
+        <label><span>Seed depth (0–1, larger = fewer cells)</span>
+        <input type="number" id="h" value="0.05" step="0.01" min="0.001"></label>
+        <label><span>Smallest cell (px²)</span>
+        <input type="number" id="min_area" value="8" step="1" min="0"></label>
+        <label><span>Largest cell (px²)</span>
+        <input type="number" id="max_area" value="2000" step="10" min="1"></label>
+      </div>
+    </details>
+
+    <div class="run-row">
+      <button type="button" id="run" class="primary" disabled>Compute P<sub>fluid</sub> map</button>
+      <p id="status" class="status"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="results" hidden>
+    <h2><span class="step">3</span> Result</h2>
+    <div class="stats" id="stats"></div>
+    <div class="figures">
+      <figure class="card">
+        <img id="map" alt="P_fluid map">
+        <div class="colorbar"><span>0 · solid</span><div class="bar"></div><span>1 · fluid</span></div>
+        <figcaption><i>P</i><sub>fluid</sub> of each cell's neighbourhood. The circle (lower left) shows the radius
+          <i>R</i>; grey cells have no valid neighbours.</figcaption>
+      </figure>
+      <figure class="card">
+        <img id="check" alt="segmentation check">
+        <figcaption id="check-caption">Segmentation check: the polygon of each cell. Yellow = used; grey = cell at
+          the edge of the region (left out of the shape statistics).</figcaption>
+      </figure>
+    </div>
+    <div class="row downloads">
+      <a class="button" id="dl-map" download="P_fluid_map.png">Download map (PNG)</a>
+      <a class="button" id="dl-csv" download="P_fluid_cells.csv">Download per-cell values (CSV)</a>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script type="module" src="static/app.js?v={{ build }}"></script>{% endblock %}
